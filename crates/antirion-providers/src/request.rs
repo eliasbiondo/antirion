@@ -523,6 +523,16 @@ impl DeploymentRt {
         {
             headers.insert(name.clone(), value.clone());
         }
+        if uri
+            .host()
+            .is_some_and(|host| host.eq_ignore_ascii_case("api.perplexity.ai"))
+            && !headers.contains_key("x-pplx-integration")
+        {
+            headers.insert(
+                HeaderName::from_static("x-pplx-integration"),
+                HeaderValue::from_static("antirion"),
+            );
+        }
         match (call.byok.filter(|_| self.byok.accepts()), &p.key_header, &p.auth) {
             (Some(client), Some((name, prefix)), _) => {
                 let mut v = HeaderValue::from_str(&format!("{prefix}{client}"))
